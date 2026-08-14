@@ -18,4 +18,8 @@ describe("normalizePrTitle", () => {
 	it("normalizes whitespace", () => {
 		expect(normalizePrTitle("  Fix\n\n bug   #42   ")).toBe("Fix bug")
 	})
+
+	it("recursively removes trailing separator characters", () => {
+		expect(normalizePrTitle("Fix bug - -  ")).toBe("Fix bug")
+	})
 })
