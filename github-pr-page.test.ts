@@ -6,6 +6,7 @@ import {
 	isDraftPullRequest,
 	looksLikePullRequestPage,
 } from "./github-pr-page"
+import { normalizePrTitle } from "./title"
 
 function createRoot(matches: Record<string, { textContent?: string } | null>) {
 	return {
@@ -22,6 +23,23 @@ describe("github-pr-page helpers", () => {
 		})
 
 		expect(findPrTitleElement(document)?.textContent).toBe("Ship the thing #123")
+	})
+
+	it("finds the pull request title from the PageHeader TitleArea", () => {
+		const document = createRoot({
+			'[data-component="TitleArea"] h1': { textContent: "Ship the thing - #123" },
+		})
+
+		expect(findPrTitleElement(document)?.textContent).toBe("Ship the thing - #123")
+	})
+
+	it("finds the pull request title in TitleArea raw HTML", () => {
+		const titleMatch = findPrTitleInHtml(
+			'<div class="prc-PageHeader-TitleArea-2n2J0" data-component="TitleArea" data-size-variant="medium"><div class="titleWithAction__ouGvRe"><h1 class="lh-condensed prc-Heading-Heading-MtWFE" data-component="Heading"><span class="f1 text-normal markdown-title" data-component="Text">Ship the thing</span><span class="sr-only"> - #<!-- -->123</span></h1><span aria-hidden="true">#<!-- -->123</span></div></div>',
+		)
+
+		expect(titleMatch?.selector).toBe('[data-component="TitleArea"] h1')
+		expect(normalizePrTitle(titleMatch?.text ?? "")).toBe("Ship the thing")
 	})
 
 	it("finds the pull request title from the legacy selector", () => {

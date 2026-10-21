@@ -1,4 +1,5 @@
 const PR_TITLE_SELECTORS = [
+	'[data-component="TitleArea"] h1',
 	'h1[data-component="PH_Title"]',
 	"h1.gh-header-title",
 	".js-issue-title",
@@ -10,6 +11,8 @@ const PR_DRAFT_SELECTORS = [
 ] as const
 
 const TITLE_HTML_PATTERNS: Record<(typeof PR_TITLE_SELECTORS)[number], RegExp> = {
+	'[data-component="TitleArea"] h1':
+		/<[^>]*data-component=["']TitleArea["'][^>]*>[\s\S]*?<h1[^>]*>([\s\S]*?)<\/h1>/i,
 	'h1[data-component="PH_Title"]': /<h1[^>]*data-component=["']PH_Title["'][^>]*>([\s\S]*?)<\/h1>/i,
 	"h1.gh-header-title": /<h1[^>]*class=["'][^"']*\bgh-header-title\b[^"']*["'][^>]*>([\s\S]*?)<\/h1>/i,
 	".js-issue-title": /<[^>]*class=["'][^"']*\bjs-issue-title\b[^"']*["'][^>]*>([\s\S]*?)<\//i,
@@ -25,7 +28,9 @@ function getTextContent(node: Element | null): string {
 }
 
 function stripHtml(html: string): string {
-	return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
+	return html
+		.replace(/<!--[\s\S]*?-->/g, "")
+		.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()
 }
 
 export function looksLikePullRequestPage(url: string | URL): boolean {
